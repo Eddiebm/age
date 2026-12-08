@@ -82,7 +82,7 @@ export function PerformanceClient() {
               {p.ayrsharePostId ? (
                 <>
                   {" "}
-                  · ayrshare{" "}
+                  · publish id{" "}
                   <span className="font-mono text-zinc-400">
                     {p.ayrsharePostId}
                   </span>

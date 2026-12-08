@@ -6,8 +6,8 @@ Single reference for **Autonomous Growth Engine (AGE)**: what it is, where it ru
 
 ## 1. What AGE is
 
-- **Product:** Multi-tenant “growth OS”: OAuth → workspaces → engine runs → Postgres → BullMQ worker → optional Ayrshare publish → metrics.
-- **Stack:** Next.js 14 (App Router), NextAuth, Prisma + PostgreSQL, Redis + BullMQ, OpenAI, optional Ayrshare & Stripe.
+- **Product:** Multi-tenant “growth OS”: OAuth → workspaces → engine runs → Postgres → BullMQ worker → optional Zernio publish → metrics.
+- **Stack:** Next.js 14 (App Router), NextAuth, Prisma + PostgreSQL, Redis + BullMQ, OpenAI, optional Zernio & Stripe.
 - **Repo:** [github.com/Eddiebm/age](https://github.com/Eddiebm/age)
 
 ---
@@ -95,9 +95,8 @@ See **`.env.example`** in repo. Production highlights:
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Optional; Google OAuth |
 | `OPENROUTER_API_KEY` | Engine (preferred) — OpenRouter |
 | `OPENAI_API_KEY` | Engine fallback — OpenAI direct if OpenRouter unset |
-| `ZERNIO_API_KEY` | Optional; live posts via [Zernio](https://zernio.com/) (**preferred** if set) |
+| `ZERNIO_API_KEY` | Optional; live posts via [Zernio](https://zernio.com/) |
 | `ZERNIO_PROFILE_ID` or `ZERNIO_TARGETS_JSON` | Required with Zernio key — see `.env.example` |
-| `AYRSHARE_API_KEY` | Optional; used only if `ZERNIO_API_KEY` unset |
 | Stripe vars | Optional; Pro billing |
 
 **Patch OAuth keys only (server):**

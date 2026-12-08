@@ -18,6 +18,7 @@
 *.pem
 .env
 .env*.local
+.zernio-key
 
 # debug
 npm-debug.log*

@@ -9,7 +9,7 @@ export default function PerformancePage() {
         <div>
           <h1 className="text-2xl font-semibold text-white">Performance</h1>
           <p className="mt-1 text-sm text-zinc-500">
-            Recent posts and latest Ayrshare metrics snapshot per post.
+            Recent posts and latest metrics snapshot per post.
           </p>
         </div>
         <Link

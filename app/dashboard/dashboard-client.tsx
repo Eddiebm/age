@@ -184,7 +184,12 @@ export function DashboardClient({
         setStatus(data.error ?? "sync failed");
         return;
       }
-      setStatus(`Synced metrics for ${data.updated ?? 0} post(s).`);
+      const n = data.updated ?? 0;
+      setStatus(
+        n > 0
+          ? `Synced metrics for ${n} post(s).`
+          : "No external metrics synced yet (publisher analytics API not wired).",
+      );
     } catch {
       setStatus("sync failed");
     } finally {
@@ -336,7 +341,7 @@ export function DashboardClient({
               onClick={onSyncMetrics}
               className="rounded-lg border border-zinc-600 px-3 py-1.5 text-xs text-zinc-200 hover:bg-zinc-800 disabled:opacity-50"
             >
-              {syncLoading ? "Syncing…" : "Sync Ayrshare metrics"}
+              {syncLoading ? "Syncing…" : "Sync metrics"}
             </button>
           </div>
         </section>

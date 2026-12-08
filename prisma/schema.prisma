@@ -127,7 +127,7 @@ model GeneratedPost {
   score           Float
   /// pending_approval | queued | published | failed | skipped
   status          String
-  /// Top-level id returned by Ayrshare /api/post (for analytics).
+  /// External publish id (e.g. Zernio post `_id`; column name is historical).
   ayrsharePostId  String?
 
   metrics PostMetric[]

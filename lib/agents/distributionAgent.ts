@@ -1,9 +1,27 @@
+import { existsSync, readFileSync } from "node:fs";
+
 import axios from "axios";
 
+/** Prefer file to avoid `.env` line-wrapping truncating long keys. */
+function resolveZernioApiKey(): string | undefined {
+  const filePath = process.env.ZERNIO_API_KEY_FILE?.trim();
+  if (filePath) {
+    if (!existsSync(filePath)) {
+      console.warn(`[distribution] ZERNIO_API_KEY_FILE not found: ${filePath}`);
+    } else {
+      try {
+        const raw = readFileSync(filePath, "utf8").trim();
+        if (raw) return raw;
+      } catch (e) {
+        console.warn("[distribution] ZERNIO_API_KEY_FILE read failed:", e);
+      }
+    }
+  }
+  return process.env.ZERNIO_API_KEY?.trim() || undefined;
+}
+
 export type DistributionResult = {
-  /**
-   * External publish id: Ayrshare post id, or Zernio post `_id` (same DB column).
-   */
+  /** Zernio post `_id` (stored in `GeneratedPost.ayrsharePostId` for historical reasons). */
   ayrsharePostId?: string;
   skipped?: boolean;
 };
@@ -18,7 +36,10 @@ function extractZernioPostId(data: Record<string, unknown>): string | undefined 
 }
 
 async function distributeZernio(post: string): Promise<DistributionResult> {
-  const key = process.env.ZERNIO_API_KEY!.trim();
+  const key = resolveZernioApiKey();
+  if (!key) {
+    throw new Error("Zernio API key missing (ZERNIO_API_KEY or ZERNIO_API_KEY_FILE)");
+  }
   const base =
     process.env.ZERNIO_API_BASE?.trim() || "https://zernio.com/api/v1";
   const profileId = process.env.ZERNIO_PROFILE_ID?.trim();
@@ -78,55 +99,19 @@ async function distributeZernio(post: string): Promise<DistributionResult> {
   return { ayrsharePostId: id };
 }
 
-async function distributeAyrshare(post: string): Promise<DistributionResult> {
-  const key = process.env.AYRSHARE_API_KEY!;
-
-  const res = await axios.post<Record<string, unknown>>(
-    "https://api.ayrshare.com/api/post",
-    { post, platforms: ["linkedin", "twitter"] },
-    {
-      headers: {
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/json",
-      },
-    },
-  );
-
-  if (res.status >= 400) {
-    throw new Error(
-      `Ayrshare error ${res.status}: ${JSON.stringify(res.data).slice(0, 500)}`,
-    );
-  }
-
-  const id =
-    typeof res.data?.id === "string"
-      ? res.data.id
-      : typeof (res.data as { postId?: string })?.postId === "string"
-        ? (res.data as { postId: string }).postId
-        : undefined;
-
-  return { ayrsharePostId: id };
-}
-
 export async function distributionAgent(
   post: string,
 ): Promise<DistributionResult> {
   console.log("[distribution] posting:", post.slice(0, 120));
 
-  const zernioKey = process.env.ZERNIO_API_KEY?.trim();
+  const zernioKey = resolveZernioApiKey();
   if (zernioKey) {
     console.log("[distribution] using Zernio");
     return distributeZernio(post);
   }
 
-  const ayrshareKey = process.env.AYRSHARE_API_KEY?.trim();
-  if (ayrshareKey) {
-    console.log("[distribution] using Ayrshare");
-    return distributeAyrshare(post);
-  }
-
   console.warn(
-    "[distribution] Neither ZERNIO_API_KEY nor AYRSHARE_API_KEY set; skipping live publish (dev mode).",
+    "[distribution] No Zernio key (set ZERNIO_API_KEY or ZERNIO_API_KEY_FILE); skipping live publish (dev mode).",
   );
   return { skipped: true };
 }
